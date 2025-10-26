@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>van — سامانه شیفت‌بندی پلیس</title>
+
+  <!-- فونت فارسی ساده (Vazir CDN) -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@latest/dist/font-face.css" rel="stylesheet">
+
+  <!-- آیکون‌ها -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="badge"><i class="fa-solid fa-shield-halved"></i></div>
+      <div>
+        <h1>van</h1>
+        <p class="tagline">سامانه شیفت‌بندی و مدیریت یگان — پلیس</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="addRow"><i class="fa-solid fa-plus"></i> افزودن ردیف</button>
+      <button id="exportCsv"><i class="fa-solid fa-file-csv"></i> خروجی CSV</button>
+      <button id="clearAll" class="danger"><i class="fa-solid fa-trash"></i> پاک کردن همه</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel police-frame">
+      <h2>برنامه شیفت‌ها</h2>
+      <div class="table-wrap">
+        <table id="shiftTable">
+          <thead>
+            <tr>
+              <th>ردیف</th>
+              <th>نام</th>
+              <th>نقش / یگان</th>
+              <th>تاریخ</th>
+              <th>شیفت (ساعت)</th>
+              <th>یادداشت</th>
+              <th>عملیات</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint">تغییرات به‌صورت خودکار ذخیره می‌شود.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    توسعه‌یافته برای <strong>van</strong> — نسخه سادهٔ نمایشی
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

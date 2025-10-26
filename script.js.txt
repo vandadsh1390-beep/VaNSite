@@ -1,0 +1,129 @@
+// ساده و خودکفا — ذخیره در localStorage
+const tableBody = document.querySelector('#shiftTable tbody');
+const addRowBtn = document.getElementById('addRow');
+const exportBtn = document.getElementById('exportCsv');
+const clearBtn = document.getElementById('clearAll');
+
+const STORAGE_KEY = 'van_shifts_v1';
+
+// نمونه اولیه (اگر دیتایی نیست)
+const sample = [
+  { name: 'سرگرد رضایی', unit: 'یگان ویژه', date: todayPlus(0), shift: '08:00 - 16:00', note: '' },
+  { name: 'ستوان نوربخش', unit: 'گشت شهری', date: todayPlus(0), shift: '16:00 - 00:00', note: 'پیوسته' },
+];
+
+// --- بارگذاری ذخیره یا نمونه ---
+let rows = load();
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  } catch(e){}
+  return sample;
+}
+
+// --- ذخیره ---
+function save(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
+}
+
+// --- رندر جدول ---
+function render(){
+  tableBody.innerHTML = '';
+  rows.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${idx+1}</td>
+      <td><input type="text" data-i="${idx}" data-field="name" value="${escapeHtml(r.name)}"></td>
+      <td><input type="text" data-i="${idx}" data-field="unit" value="${escapeHtml(r.unit)}"></td>
+      <td><input type="date" data-i="${idx}" data-field="date" value="${r.date}"></td>
+      <td><input type="text" data-i="${idx}" data-field="shift" value="${escapeHtml(r.shift)}"></td>
+      <td><input type="text" data-i="${idx}" data-field="note" value="${escapeHtml(r.note)}"></td>
+      <td>
+        <button class="row-btn" data-act="dup" data-i="${idx}" title="تکثیر"><i class="fa-solid fa-clone"></i></button>
+        <button class="row-btn danger" data-act="del" data-i="${idx}" title="حذف"><i class="fa-solid fa-trash"></i></button>
+      </td>
+    `;
+    tableBody.appendChild(tr);
+  });
+  attachInputs();
+}
+
+// وصل کردن هندلر برای ورودی‌ها و دکمه‌ها در ردیف
+function attachInputs(){
+  tableBody.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const i = Number(e.target.dataset.i);
+      const f = e.target.dataset.field;
+      rows[i][f] = e.target.value;
+      save();
+    });
+  });
+  tableBody.querySelectorAll('button[data-act]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      const act = btn.dataset.act;
+      const i = Number(btn.dataset.i);
+      if(act === 'del'){ rows.splice(i,1); save(); render(); }
+      if(act === 'dup'){ rows.splice(i+1,0, {...rows[i]} ); save(); render(); }
+    });
+  });
+}
+
+// اضافه کردن ردیف جدید
+addRowBtn.addEventListener('click', ()=>{
+  rows.push({ name: '', unit: '', date: todayPlus(0), shift: '', note: '' });
+  save(); render();
+});
+
+// پاک‌سازی همه (با تایید ساده)
+clearBtn.addEventListener('click', ()=>{
+  if(confirm('آیا مطمئن هستید که می‌خواهید همه داده‌ها حذف شوند؟')) {
+    rows = [];
+    save(); render();
+  }
+});
+
+// خروجی CSV
+exportBtn.addEventListener('click', ()=>{
+  const header = ['ردیف','نام','نقش/یگان','تاریخ','شیفت','یادداشت'];
+  const lines = [header.join(',')];
+  rows.forEach((r, idx)=>{
+    const line = [
+      idx+1,
+      csvEscape(r.name),
+      csvEscape(r.unit),
+      csvEscape(r.date),
+      csvEscape(r.shift),
+      csvEscape(r.note)
+    ];
+    lines.push(line.join(','));
+  });
+  const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'van_shifts.csv';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+
+// کمک‌ها
+function todayPlus(days){
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0,10);
+}
+function csvEscape(s=''){
+  if(s == null) s='';
+  s = String(s).replace(/"/g,'""');
+  return `"${s}"`;
+}
+function escapeHtml(s=''){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+}
+
+// init
+render();
